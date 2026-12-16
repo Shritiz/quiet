@@ -1,4 +1,4 @@
-# Voxa: free voice dictation for Windows
+# Voxa: free voice dictation for Windows and Linux
 
 **Hold a key. Speak. Let go.** Clean text lands wherever your cursor is.
 Use it for essays, code, and talking to your AI. You speak about 3x faster than you type.
@@ -23,9 +23,28 @@ Closing the window keeps Voxa running in the system tray. Right-click the tray i
 
 ## Privacy
 
-Voxa runs on your PC. Audio is sent to Groq only to be transcribed, using your own key.
+Voxa stores settings (including the API key) and dictation history in `~/.voxa`. Groq mode sends audio for transcription and can send transcript text for cleanup. Command Mode can also send the text explicitly selected in the target app. Local Whisper runs without Groq.
 
-## Build it yourself
+## Linux: Debian 12, Debian 13, and Mint 22.3 (amd64)
+
+Choose an **X11** desktop session at login (for example, **Cinnamon (X11)** on Mint) for global dictation. Hold **F9** in a text field, speak, then release to paste. Double-tap F9 to keep recording, then tap again to stop. To change the key, use **Settings → Talk key**. Use an unused function key or a key combination; the bound shortcut is reserved while Voxa runs.
+
+- On X11, automatic paste requires an app that accepts **Ctrl+V** and keeps the same focused window. If the target changes, copy the result from **History**. Auto-paste places the result on the system clipboard.
+- On Wayland, use the record button and copy from History. Global hold-to-talk, selection rewriting and automatic paste require X11.
+- Select a microphone in Settings after granting access. If a saved mic is disconnected, reconnect it or select **System default**. If the key listener is unavailable, install `python3-xlib`, check your session and try another key; the record button still works.
+- Enter your own Groq key, or install `whisper-cli` and a Whisper model for offline transcription. The default local command expects the model at `~/whisper/ggml-base.en.bin`. Command Mode and AI cleanup require Groq; Claude built-in dictation is only available inside Claude, not the standalone app.
+
+```bash
+sudo apt install python3-xlib curl   # for running from source
+npm install
+npm start
+npm run dist:linux
+sudo apt install ./dist/voxa_1.1.0_amd64.deb
+```
+
+The `.deb` is for local use; upstream does not include a redistribution license. Run automated gesture and paste-safety checks with `/usr/bin/python3 -m unittest discover -s tests -v`.
+
+## Build it yourself on Windows
 
 ```
 npm install

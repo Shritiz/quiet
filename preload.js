@@ -22,6 +22,13 @@ const desktop = {
         stdin: { write: async d => inv('proc.write', await pend, d) }, on: (ev, f) => h[ev] && h[ev].push(f), kill: async () => inv('proc.kill', await pend) }; }
   },
   os: { platform: () => inv('os.platform'), homedir: () => inv('os.homedir') },
+  linux: {
+    x11: () => inv('linux.x11'), bind: (keys, hands) => inv('linux.bind', keys, hands),
+    focus: () => inv('linux.focus'), selection: target => inv('linux.selection', target),
+    paste: (target, text, enter) => inv('linux.paste', target, text, enter),
+    tray: (phase, image) => inv('linux.tray', phase, image), notify: words => inv('linux.notify', words),
+    onEvent: f => ipc.on('linux.event', (_, msg) => f(msg))
+  },
   shell: { openPath: p => inv('shell.openPath', p) },
   permissions: { state: async k => (k ? 'denied' : { 'full-access': 'granted' }), request: noop, manage: noop },
   window: { show: () => inv('win.show'), setOptions: noop },

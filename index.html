@@ -102,6 +102,8 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
       <div class="state" id="state">Ready to listen</div>
       <div class="wave"><canvas id="wave"></canvas></div>
       <div class="live" id="live">Hold your talk key, speak, let go. Clean text lands wherever your cursor is.</div>
+      <p class="mute small" id="talkHint" hidden></p>
+      <div class="acts"><span class="mute small" id="pasteStatus" role="status"></span> <button type="button" id="copyResult" hidden>Copy</button></div>
       <div class="chips" id="chips"></div>
     </div>
   </div>
@@ -259,7 +261,8 @@ const MODES=[
  {id:'notes',n:'Notes',d:'Bullet points you can scan later.',p:'Turn this dictated text into concise bullet-point notes using "- " bullets. Keep every fact, number, name and action item.'},
  {id:'custom',n:'Custom',d:'Your own instructions, below.',p:''},
  {id:'raw',n:'Raw',d:'Exactly what the engine heard. No AI.',p:''}];
-const isWin=()=>plat==='win32';
+const isWin=()=>plat==='win32', isLinux=()=>plat==='linux';
+let linuxX11=false, linuxBound=false, linuxTarget=null, linuxHold=false, capture=null;
 let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='';
 let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
 let phase='idle',t0=0,rec=null,liveTxt='',finals='';
@@ -299,7 +302,7 @@ function renderRecent(){const r=st.hist.slice(0,4);$('#recent').innerHTML=r.leng
 function renderHist(){const q=$('#q').value.toLowerCase();const r=st.hist.filter(h=>!q||h.out.toLowerCase().includes(q)||h.raw.toLowerCase().includes(q));$('#hist').innerHTML=r.length?r.map(entryHTML).join(''):'<div class="empty">'+(q?'No matches.':'No history yet.')+'</div>'}
 $('#q').oninput=renderHist;
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');
- if(c){const h=st.hist.find(x=>x.t==c.dataset.copy);try{await navigator.clipboard.writeText(h.out);c.textContent='Copied'}catch{c.textContent='Select & copy'}setTimeout(()=>c.textContent='Copy',1400)}
+ if(c){const h=st.hist.find(x=>x.t==c.dataset.copy);if(h){try{await navigator.clipboard.writeText(h.out);c.textContent='Copied';if(c.id==='copyResult')$('#pasteStatus').textContent='Copied to clipboard.'}catch{c.textContent='Select & copy'}setTimeout(()=>c.textContent='Copy',1400)}}
  if(d){st.hist=st.hist.filter(x=>x.t!=d.dataset.del);save();renderRecent();renderHist()}});
 function renderChips(){$('#chips').innerHTML=MODES.map(m=>`<button class="chip" data-mode="${m.id}" aria-pressed="${st.cfg.mode===m.id}">${m.n}</button>`).join('');
  $('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}" aria-pressed="${st.cfg.mode===m.id}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}
@@ -317,8 +320,8 @@ function bindSettings(){const c=st.cfg;
  for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;status()};
  
  $('#customTxt').onchange=()=>{c.custom=$('#customTxt').value;save()};
- for(const k of ['autoPaste','aiClean','notify'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};$('#hands').onchange=()=>{c.hands=$('#hands').checked;save();startWatcher()}
- $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save();startWatcher()};$('#micRef').onclick=()=>startWatcher();renderMics()}
+ for(const k of ['autoPaste','aiClean','notify'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};$('#hands').onchange=()=>{c.hands=$('#hands').checked;save();if(isLinux())bindTalkKey(c.holdKeys);else startWatcher()}
+ $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save();if(!isLinux())startWatcher()};$('#micRef').onclick=()=>isLinux()?refreshMics():startWatcher();renderMics()}
 
 /* ---------- status / banner ---------- */
 function status(){const c=st.cfg;let ok=false,lbl='';
@@ -328,7 +331,10 @@ function status(){const c=st.cfg;let ok=false,lbl='';
  else if(c.engine==='groq'){ok=/^[A-Za-z0-9_\-]{20,}$/.test(c.groqKey);lbl=ok?'Groq Whisper':'Add a Groq key'}
  else{ok=!!c.localCmd;lbl='Local Whisper'}
  engineOk=ok;$('#engDot').classList.toggle('on',ok);$('#engLbl').textContent=lbl;
- $('#keyLbl').textContent=watcher?(wReady?'Hold '+st.cfg.holdKeys.map(keyName).join(' + '):'Starting key listener…'):full&&isWin()?'Key listener not running':regKey?'Hotkey '+regKey.replace('CmdOrCtrl',isWin()?'Ctrl':'Cmd'):'';
+ $('#keyLbl').textContent=isLinux()?(linuxBound?'Hold '+st.cfg.holdKeys.map(keyName).join(' + '):'Record button only'):
+  watcher?(wReady?'Hold '+st.cfg.holdKeys.map(keyName).join(' + '):'Starting key listener…'):full&&isWin()?'Key listener not running':regKey?'Hotkey '+regKey.replace('CmdOrCtrl',isWin()?'Ctrl':'Cmd'):'';
+ const hint=$('#talkHint');hint.hidden=!isLinux();
+ if(isLinux())hint.textContent=linuxBound?'Hold '+c.holdKeys.map(keyName).join(' + ')+' to dictate.':linuxX11?'Talk key unavailable. Choose another in Settings, or use the record button.':'Use the record button to dictate and copy the result. Global shortcuts require X11.';
  banner()}
 function banner(){const b=$('#banner'),c=st.cfg;let h='';
  if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Voxa lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
@@ -570,14 +576,19 @@ const KN={BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Per
 function keyName(c){const m=/^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(c);if(m)return m[2]+' '+(m[1]==='Meta'?'Win':m[1]==='Control'?'Ctrl':m[1]);return KN[c]||c.replace(/^(Key|Digit)/,'')}
 function showKey(){const b=$('#keyCap');if(b)b.textContent=st.cfg.holdKeys.map(keyName).join(' + ')}
 const isModCode=c=>/^(Control|Alt|Shift|Meta)(Left|Right)$/.test(c);
-$('#keyCap').onclick=()=>{const w=watcher;watcher=null;wReady=false;try{w&&w.kill()}catch{}
- const b=$('#keyCap'),down=new Set();b.textContent='Press your key now…';b.focus();let done=false;
- const end=ok=>{if(done)return;done=true;removeEventListener('keydown',onD,true);removeEventListener('keyup',onU,true);
+$('#keyCap').onclick=async()=>{if(isLinux()&&(!linuxX11||phase!=='idle'))return;
+ const b=$('#keyCap');b.disabled=true;
+ if(isLinux()&&linuxBound){try{await D.linux.bind([],false);linuxBound=false}catch(e){toast(e.message);b.disabled=false;return}}
+ const w=watcher;watcher=null;wReady=false;try{w&&w.kill()}catch{}
+ const down=new Set();b.disabled=false;b.textContent='Press your key now…';b.focus();let done=false;
+ const end=ok=>{if(done)return;done=true;removeEventListener('keydown',onD,true);removeEventListener('keyup',onU,true);b.removeEventListener('blur',onBlur);
+  if(isLinux()){bindTalkKey(ok?[...down]:st.cfg.holdKeys);return}
   if(ok){const ks=[...down].filter(vkOf).slice(0,3);if(ks.length){st.cfg.holdKeys=ks;save();log('talk key set to '+ks.join(' + '))}else toast("That key can't be used. Try another.")}
   startWatcher();showKey();status()};
+ const onBlur=()=>end(false);b.addEventListener('blur',onBlur);
  const onD=e=>{e.preventDefault();e.stopPropagation();if(e.repeat)return;if(e.code==='Escape'){down.clear();return end(false)}
-  down.add(e.code);b.textContent=[...down].map(keyName).join(' + ');if(!isModCode(e.code))setTimeout(()=>end(true),120)};
- const onU=e=>{e.preventDefault();e.stopPropagation();if(down.size&&[...down].every(isModCode))end(true)};
+  down.add(e.code);b.textContent=[...down].map(keyName).join(' + ');if(!isLinux()&&!isModCode(e.code))setTimeout(()=>end(true),120)};
+ const onU=e=>{e.preventDefault();e.stopPropagation();if(down.size&&(isLinux()||[...down].every(isModCode)))end(true)};
  addEventListener('keydown',onD,true);addEventListener('keyup',onU,true)};
 let watcher=null,holdSkip=false,wReady=false,wErr='';
 async function startWatcher(){if(!full||!isWin())return;try{if(watcher)await watcher.kill()}catch{}watcher=null;
@@ -588,7 +599,34 @@ async function startWatcher(){if(!full||!isWin())return;try{if(watcher)await wat
  p.stderr.on('data',c=>{wErr+=c;log('watcher: '+c)});p.on('error',e=>log('watcher error: '+e.message));p.on('exit',c=>{if(watcher===p){watcher=null;wReady=false;log('key watcher stopped (code '+c+')');toast('The key listener stopped. '+String(wErr).slice(0,220));status()}});
  log('starting key watcher for '+st.cfg.holdKeys.join('+'))}
 let micsTmp=[],mics=[],pendingPaste=null;
-function renderMics(){const sel=$('#micSel');if(!sel)return;const cur=st.cfg.mic||'';let h='<option value="">System default</option>'+mics.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(cur&&!mics.includes(cur))h+=`<option value="${esc(cur)}">${esc(cur)} (not connected)</option>`;sel.innerHTML=h;sel.value=cur}
+let linuxMics=[];
+async function refreshMics(){
+ try{linuxMics=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');renderMics()}
+ catch(e){log('Microphones unavailable: '+e.message)}
+}
+function renderMics(){const sel=$('#micSel');if(!sel)return;const cur=st.cfg.mic||'';
+ const devices=isLinux()?linuxMics.map((d,i)=>[d.deviceId,d.label||'Microphone '+(i+1)]):mics.map(n=>[n,n]);
+ let h='<option value="">System default</option>'+devices.map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
+ if(cur&&!devices.some(([id])=>id===cur))h+=`<option value="${esc(cur)}">Saved microphone (not connected)</option>`;sel.innerHTML=h;sel.value=cur}
+async function bindTalkKey(keys){
+ if(!linuxX11)return;
+ try{await D.linux.bind(keys,st.cfg.hands!==false);linuxBound=true;st.cfg.holdKeys=keys;save()}
+ catch(e){
+  try{await D.linux.bind(st.cfg.holdKeys,st.cfg.hands!==false);linuxBound=true}catch{linuxBound=false}
+  toast(e.message);
+ }
+ showKey();status();
+}
+function linuxEvent({event,target,error}){
+ if(event==='lost'){linuxBound=false;if(linuxHold&&phase==='rec')cancelLinux();status();toast(error);return}
+ if(event==='start'&&phase==='idle'){linuxTarget=target;linuxHold=true;start()}
+ if(event==='stop'&&linuxHold&&phase==='rec')stop();
+ if(event==='cancel'&&linuxHold&&phase==='rec')cancelLinux();
+}
+function cancelLinux(){
+ const pending=capture;capture=null;linuxHold=false;linuxTarget=null;phase='idle';ui();
+ pending?.then(m=>m.stop()).catch(()=>{});
+}
 function onHold(l,out){if(l.startsWith('mic|')){micsTmp.push(l.split('|').slice(2).join('|'));return}
  if(l==='ready'){mics=micsTmp;renderMics();wReady=true;status();log('key watcher ready, '+mics.length+' microphones');return}
  if(l==='pasted'||l.startsWith('pasteerr')){if(pendingPaste){pendingPaste(l);pendingPaste=null}return}
@@ -610,11 +648,18 @@ async function nativeMic(){const sp=dir+'/rec.ps1',out=wp(dir+'/native.wav');awa
  if(!seen.includes('recording'))throw new Error(err.slice(0,160)||'Windows recorder did not start');
  return {stop:async()=>{await p.stdin.write('\n');await Promise.race([done,bad]);const bytes=await D.fs.readFile(out);return {bytes,secs:Math.max(0,(bytes.length-44)/32000)}}}}
 async function micStart(){try{return await webMic()}catch(e){if(isWin()&&full){return await nativeMic()}throw e}}
-async function webMic(){const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
- const ac=new AudioContext();const src=ac.createMediaStreamSource(s);const sp=ac.createScriptProcessor(4096,1,1);const buf=[];
- sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));
- an=ac.createAnalyser();an.fftSize=1024;src.connect(an);src.connect(sp);sp.connect(ac.destination);
- return {stop:async()=>{s.getTracks().forEach(t=>t.stop());sp.disconnect();src.disconnect();const r=ac.sampleRate;await ac.close();an=null;return toWav(buf,r)}}}
+async function webMic(){const audio={channelCount:1,echoCancellation:true,noiseSuppression:true};
+ if(isLinux()&&st.cfg.mic)audio.deviceId={exact:st.cfg.mic};
+ let s;
+ try{s=await navigator.mediaDevices.getUserMedia({audio})}
+ catch(e){if(audio.deviceId&&['OverconstrainedError','NotFoundError'].includes(e.name))throw new Error('Saved microphone is not connected. Choose another in Settings.');throw e}
+ try{
+  const ac=new AudioContext();const src=ac.createMediaStreamSource(s);const sp=ac.createScriptProcessor(4096,1,1);const buf=[];
+  sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  const meter=an=ac.createAnalyser();an.fftSize=1024;src.connect(an);src.connect(sp);sp.connect(ac.destination);
+  if(isLinux())refreshMics();
+  return {stop:async()=>{s.getTracks().forEach(t=>t.stop());sp.disconnect();src.disconnect();if(an===meter)an=null;await ac.close();return toWav(buf,ac.sampleRate)}}
+ }catch(e){s.getTracks().forEach(t=>t.stop());throw e}}
 function toWav(chunks,rate){const len=chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(len);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
  const ratio=rate/16000,n=Math.floor(len/ratio),pcm=new Int16Array(n);
  for(let i=0;i<n;i++){const a=Math.floor(i*ratio),z=Math.min(len,Math.floor((i+1)*ratio));let s=0;for(let j=a;j<z;j++)s+=all[j];s/=Math.max(1,z-a);pcm[i]=Math.max(-1,Math.min(1,s))*0x7fff}
@@ -638,14 +683,25 @@ async function start(fromClick){const c=st.cfg;
  if(c.engine==='builtin'){if(!dict){toast('Built-in dictation only works inside Claude. Pick another engine in Settings.');return}
   finals='';liveTxt='';const p=dict.start();phase='rec';ui();p.catch(e=>{phase='idle';ui();toast(e?.code==='not_granted'||/not_granted/.test(e)?'Microphone access was declined.':'Could not start dictation.')});return}
  if(!engineOk){$('[data-v=settings]').click();toast('Finish engine setup first.');return}
+ if(isLinux()){
+  if(fromClick){linuxHold=false;linuxTarget=null}
+  phase='rec';t0=performance.now();ui();const pending=capture=micStart();
+  try{await pending;if(capture===pending&&phase==='rec')draw()}
+  catch(e){if(capture===pending&&phase==='rec'){cancelLinux();toast('Microphone unavailable: '+e.message)}}
+  return;
+ }
  try{phase='rec';t0=performance.now();ui();rec=await micStart();draw()}catch(e){phase='idle';ui();toast('Microphone unavailable: '+e.message)}}
 async function stop(){const c=st.cfg;phase='busy';ui();
  try{let raw='',secs=0;
   if(c.engine==='builtin'){secs=(performance.now()-t0)/1000;await dict.stop();raw=(finals+' '+liveTxt).trim()}
-  else{const w=await rec.stop();rec=null;secs=w.secs;if(secs<.4){phase='idle';ui();toast('Too short — hold on a moment longer.');return}setState('Transcribing…');raw=await transcribe(w)}
+  else{const target=isLinux()&&!linuxHold&&linuxX11?D.linux.focus().catch(()=>null):null;
+   const mic=isLinux()?await capture:rec;capture=null;rec=null;const w=await mic.stop();
+   if(target)linuxTarget=await target;
+   secs=w.secs;if(secs<.4){phase='idle';ui();toast('Too short — hold on a moment longer.');return}setState('Transcribing…');raw=await transcribe(w)}
   if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
   await finish(raw,secs)}
- catch(e){console.error(e);phase='idle';ui();toast('Something went wrong: '+(e.message||e))}}
+ catch(e){console.error(e);phase='idle';ui();toast('Something went wrong: '+(e.message||e))}
+ finally{if(isLinux()){capture=null;linuxHold=false;linuxTarget=null}}}
 
 /* ---------- processing ---------- */
 const FILL=/\b(um+|uh+|erm|uhm|you know|i mean|sort of|kind of)\b[,.]?\s*/gi;
@@ -662,10 +718,12 @@ async function groqChat(prompt,big){const c=st.cfg,model=big?'openai/gpt-oss-120
  return t.trim()}
 async function ai(prompt,big){try{const t=await groqChat(prompt,big);if(t)return t}catch(e){log('fast cleanup failed: '+e.message)}
  if(!sample)return null;try{const r=await sample(prompt,{modelTier:'quick'});return r.text.trim()}catch(e){if(e?.code==='not_granted')sample=null;console.warn(e);return null}}
-async function grabSelection(){if(!full)return '';try{let cmd;
+async function grabSelection(){if(!full)return '';try{
+ if(isLinux())return linuxX11&&linuxTarget?(await D.linux.selection(linuxTarget)).trim():'';
+ let cmd;
  if(isWin())cmd=`powershell -NoProfile -STA -Command "Set-Clipboard -Value ' ';Add-Type -AssemblyName System.Windows.Forms;[System.Windows.Forms.SendKeys]::SendWait('^c');Start-Sleep -Milliseconds 180;Get-Clipboard -Raw"`;
  else if(plat==='darwin')cmd=`printf ' ' | pbcopy; osascript -e 'tell application "System Events" to keystroke "c" using command down'; sleep 0.2; pbpaste`;
- else cmd=`xdotool key ctrl+c; sleep 0.2; xclip -o -selection clipboard`;
+ else return '';
  const r=await D.childProcess.exec(cmd,{timeout:8000});return r.stdout.trim()}catch{return ''}}
 const SMART='Also: if the speaker corrects themselves ("actually", "I mean", "no wait", "scratch that"), keep only the corrected version. If they list things with number or sequence words ("one … two …", "first … second …"), format them as a numbered list with one item per line. Keep the tokens [[NL]] and [[NP]] exactly as written.';
 const NEEDAI=/\b(actually|i mean|no wait|scratch that|rather)\b|\b(one|first)\b.*\b(two|second)\b/i;
@@ -685,9 +743,15 @@ async function finish(raw,secs,t1){const c=st.cfg;let out;const tf=performance.n
    out=await ai(`${instr}\nSpell these terms exactly: ${terms||'(none)'}.\nKeep any URLs or snippet text exactly as written. ${SMART}\nReturn ONLY the final text with no preamble, quotes or explanation.\nDictated text:\n"""${s}"""`,c.mode==='email'||c.mode==='custom');
    if(out==null)out=basic(s);out=applyDict(out)}out=fixTokens(out)+trail}
  const h={t:Date.now(),raw,out,words:words(out),rw:words(raw),secs,mode:c.mode};st.hist.unshift(h);st.hist=st.hist.slice(0,500);if(c.engine==='groq'){(st.use=st.use||[]).push({t:h.t,secs});st.use.sort((a,b)=>a.t-b.t)}save();renderRecent();
- if(c.autoPaste&&full){setState('Pasting…');const tp=performance.now();const ok=await paste(out);if(ok&&enter&&watcher){try{await watcher.stdin.write('K:enter\n')}catch{}}log('cleanup '+Math.round(tp-tf)+' ms, paste '+Math.round(performance.now()-tp)+' ms'+(t1?', total '+Math.round(performance.now()-t1)+' ms':''));if(c.notify&&ok)D.notification?.show({body:'Pasted '+h.words+' words'}).catch(()=>{})}
- phase='idle';ui();$('#live').textContent=out}
-async function paste(text){if(isWin()){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');
+ let manual=false;
+ if(c.autoPaste&&full){setState('Pasting…');const tp=performance.now();const ok=await paste(out,linuxTarget,enter);manual=isLinux()&&!ok;if(ok&&enter&&watcher){try{await watcher.stdin.write('K:enter\n')}catch{}}log('cleanup '+Math.round(tp-tf)+' ms, paste '+Math.round(performance.now()-tp)+' ms'+(t1?', total '+Math.round(performance.now()-t1)+' ms':''));if(c.notify&&ok){if(isLinux())D.linux.notify(h.words).catch(()=>{});else D.notification?.show({body:'Pasted '+h.words+' words'}).catch(()=>{})}}
+ phase='idle';ui();$('#live').textContent=out;
+ if(isLinux()&&(manual||!c.autoPaste)){
+  const button=$('#copyResult');button.dataset.copy=h.t;button.textContent='Copy';button.hidden=false;
+  $('#pasteStatus').textContent=manual?'Not pasted automatically.':'Dictation ready.';
+ }}
+async function paste(text,target,enter){if(isLinux())return Boolean(linuxX11&&target&&await D.linux.paste(target,text,enter).catch(()=>false));
+ if(isWin()){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');
  if(watcher){const res=new Promise(r=>{pendingPaste=r;setTimeout(()=>r('timeout'),4000)});await watcher.stdin.write('P:'+wp(f)+'\n');const l=await res;pendingPaste=null;if(l==='pasted'){log('pasted '+text.length+' chars');return true}log('fast paste failed ('+l+'), using fallback')}
  await D.fs.writeFile(dir+'/paste.ps1',PASTE_PS,'utf8');
  const r=await D.childProcess.exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${wp(dir+'/paste.ps1')}" -F "${wp(f)}"`,{timeout:15000});
@@ -696,21 +760,25 @@ async function paste(text){if(isWin()){try{const f=dir+'/out.txt';await D.fs.wri
 async function pasteOld(text){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');let cmd;
  if(isWin())cmd=`powershell -NoProfile -STA -Command "Set-Clipboard -Value ([IO.File]::ReadAllText('${wp(f).replace(/'/g,"''")}'));Add-Type -AssemblyName System.Windows.Forms;Start-Sleep -Milliseconds 80;[System.Windows.Forms.SendKeys]::SendWait('^v')"`;
  else if(plat==='darwin')cmd=`pbcopy < "${f}" && osascript -e 'tell application "System Events" to keystroke "v" using command down'`;
- else cmd=`xclip -selection clipboard < "${f}" && xdotool key ctrl+v`;
+ else return false;
  const r=await D.childProcess.exec(cmd,{timeout:10000});if(r.code!==0)throw new Error(r.stderr||'paste failed');return true}
  catch(e){toast('Copied to history, but paste failed: '+(e.message||e).slice(0,140));return false}}
-function ui(){const t=$('#talk');t.classList.toggle('rec',phase==='rec');t.classList.toggle('busy',phase==='busy');t.setAttribute('aria-label',phase==='rec'?'Stop dictation':'Start dictation');
- setState(phase==='rec'?'Listening…':phase==='busy'?'Working…':'Ready to listen');if(phase==='rec')$('#live').textContent=st.cfg.engine==='builtin'?'…':'Keep holding while you talk. Let go to paste.';
+function ui(){if(isLinux()&&phase==='rec'){$('#copyResult').hidden=true;$('#pasteStatus').textContent=''}
+ const t=$('#talk');t.classList.toggle('rec',phase==='rec');t.classList.toggle('busy',phase==='busy');t.setAttribute('aria-label',phase==='rec'?'Stop dictation':'Start dictation');
+ setState(phase==='rec'?'Listening…':phase==='busy'?'Working…':'Ready to listen');if(phase==='rec')$('#live').textContent=st.cfg.engine==='builtin'?'…':isLinux()&&!linuxHold?'Press the record button again to stop.':'Speak now. Release the talk key to finish.';
  cancelAnimationFrame(raf);draw();setTray();flag(phase==='rec'?'rec':phase==='busy'?'busy':'idle')}
 $('#talk').onclick=()=>toggle(true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='rec'&&rec){rec.stop();rec=null;phase='idle';ui();toast('Cancelled.')}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||phase!=='rec')return;
+ if(isLinux()&&capture){cancelLinux();toast('Cancelled.')}
+ else if(rec){rec.stop();rec=null;phase='idle';ui();toast('Cancelled.')}});
 
 /* ---------- desktop wiring ---------- */
 function icon(size,tray){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),s=size/256;
- if(tray){g.fillStyle='#000';g.beginPath();g.roundRect(96*s,40*s,64*s,120*s,32*s);g.fill();g.lineWidth=18*s;g.strokeStyle='#000';g.beginPath();g.arc(128*s,128*s,72*s,.15*Math.PI,.85*Math.PI);g.stroke();g.fillRect(119*s,196*s,18*s,40*s);return c.toDataURL('image/png')}
+ if(tray){const color=isLinux()?(phase==='rec'?'#ff2e93':'#f3c64e'):'#000';g.fillStyle=color;g.beginPath();g.roundRect(96*s,40*s,64*s,120*s,32*s);g.fill();g.lineWidth=18*s;g.strokeStyle=color;g.beginPath();g.arc(128*s,128*s,72*s,.15*Math.PI,.85*Math.PI);g.stroke();g.fillRect(119*s,196*s,18*s,40*s);return c.toDataURL('image/png')}
  g.fillStyle='#0b0a0b';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.fillStyle='#ff2e93';g.beginPath();g.arc(128,128,78,0,7);g.fill();
  g.fillStyle='#111110';[[-36,26],[-18,48],[0,64],[18,44],[36,22]].forEach(([x,h])=>{g.beginPath();g.roundRect(128+x-6,128-h/2,12,h,6);g.fill()});return c.toDataURL('image/png')}
-async function setTray(){if(!D?.tray)return;try{if((await D.permissions.state('menu-bar'))!=='granted')return;
+async function setTray(){if(isLinux()&&D?.linux){await D.linux.tray(phase,phase==='idle'?'':icon(64,true)).catch(()=>{});return}
+ if(!D?.tray)return;try{if((await D.permissions.state('menu-bar'))!=='granted')return;
  await D.tray.set({icon:icon(64,true),title:phase==='rec'?'● Rec':'',toolTip:phase==='rec'?'Listening — press your hotkey to finish':'Voxa · '+(MODES.find(m=>m.id===st.cfg.mode)?.n||''),
   menu:[...MODES.map(m=>({label:m.n,type:'radio',checked:st.cfg.mode===m.id,click:()=>{st.cfg.mode=m.id;save();renderChips();setTray()}})),{type:'separator'},{label:'Open Voxa',click:()=>D.window.show()}]})}catch(e){console.warn(e)}}
 async function regHotkey(){if(!D?.globalShortcut)return;try{if(regKey)await D.globalShortcut.unregister(regKey);regKey='';
@@ -721,17 +789,36 @@ async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop 
  $('#perms').innerHTML=['full-access'].map(k=>`<span>${esc(k.replace('-',' '))}: ${esc(p[k]||'?')}</span>`).join('')}
 async function grant(){try{await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
 async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
- if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
- await startWatcher();startOverlay();showKey();setTray();status()}
+ if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}
+ if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,isLinux()?{recursive:true,mode:0o700}:{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
+ if(isLinux()){
+  linuxX11=await D.linux.x11();
+  $('#keyCap').disabled=$('#hands').disabled=$('#testPaste').disabled=!linuxX11;
+  $('#keyCap').previousElementSibling.textContent=linuxX11?'Hold this key to dictate. Use a function key or a key with modifiers.':'Global talk keys and automatic paste require an X11 session.';
+  $('#live').textContent=linuxX11?'Hold your talk key, speak, then release.':'Use the record button, then copy text from History.';
+  navigator.mediaDevices.ondevicechange=refreshMics;await refreshMics();
+  if(linuxX11)await bindTalkKey(st.cfg.holdKeys);
+ }else{await startWatcher();startOverlay()}
+ showKey();setTray();status()}
 $('#permBtn').onclick=()=>D?.permissions?grant():toast('Install the desktop app first.');
 $('#manageBtn').onclick=()=>D?.permissions?D.permissions.manage().then(boot2).catch(e=>toast(e.message)):toast('Install the desktop app first.');
 $('#openDir').onclick=()=>full?D.shell.openPath(dir).catch(e=>toast(e.message)):toast('Needs desktop access.');
-$('#testPaste').onclick=()=>{if(!full)return toast('Needs desktop access.');toast('Click into another app — pasting in 3 seconds…');setTimeout(()=>paste('Hello from Voxa 👋'),3000)};
+$('#testPaste').onclick=()=>{if(!full)return toast('Needs desktop access.');toast('Click into another app — pasting in 3 seconds…');setTimeout(async()=>{
+ const target=isLinux()?await D.linux.focus().catch(()=>null):null;
+ const ok=await paste('Hello from Voxa 👋',target);
+ if(isLinux())toast(ok?'Test paste sent.':'No safe paste target. Focus another app and try again.');
+},3000)};
 
-(async()=>{await load();bindSettings();showKey();renderChips();renderRows();renderRecent();draw();status();
+(async()=>{bindSettings();showKey();renderChips();renderRows();renderRecent();draw();status();
  const cl=window.claude;if(!cl?.use)return;
  const [d,s,dc]=await Promise.all([cl.use('desktop').catch(()=>null),cl.use('sample').catch(()=>null),cl.use('dictation').catch(()=>null)]);
  D=d;sample=s;dict=dc;
+ try{plat=await D?.os.platform()||''}catch{}
+ if(isLinux()){
+  st.cfg.holdKeys=['F9'];st.cfg.localCmd='whisper-cli -m "$HOME/whisper/ggml-base.en.bin" -f "{file}" -nt -np';
+  D.linux.onEvent(linuxEvent);
+ }
+ await load();bindSettings();renderChips();renderRows();renderRecent();status();
  if(dict){dict.onPartial(({text})=>{liveTxt=text;$('#live').textContent=(finals+' '+text).trim()});dict.onFinal(({text})=>{finals=(finals+' '+text).trim();liveTxt='';$('#live').textContent=finals});
   dict.onState(({state})=>{if(state==='listening'){t0=performance.now()}else if(state==='idle'&&phase==='rec'&&st.cfg.engine==='builtin')stop()})}
  if(D?.fs){D.app.dock.setIcon(icon(256)).catch(()=>{});D.window.setOptions({width:1040,height:720,minWidth:380,minHeight:560}).catch(()=>{});
