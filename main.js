@@ -13,7 +13,7 @@ app.on('second-instance', show);
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Voxa', autoHideMenuBar: true,
+    width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Quiet', autoHideMenuBar: true,
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false, backgroundThrottling: !linux }
   });
@@ -24,9 +24,9 @@ app.whenReady().then(() => {
   win.loadFile(path.join(__dirname, 'index.html'));
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
-  tray.setToolTip('Voxa — hold your talk key to dictate');
+  tray.setToolTip('Quiet — hold your talk key to dictate');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open Voxa', click: show },
+    { label: 'Open Quiet', click: show },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   ]));
   tray.on('click', show);
@@ -99,10 +99,10 @@ ipcMain.handle('linux.paste', async (_, target, text, enter) => {
 ipcMain.handle('linux.tray', (_, phase, image) => {
   if (!linux || !tray) return;
   tray.setImage(phase === 'idle' ? path.join(__dirname, 'tray.png') : nativeImage.createFromDataURL(image).resize({ width: 22 }));
-  tray.setToolTip(phase === 'rec' ? 'Voxa — Recording' : phase === 'busy' ? 'Voxa — Processing' : 'Voxa — Ready');
+  tray.setToolTip(phase === 'rec' ? 'Quiet — Recording' : phase === 'busy' ? 'Quiet — Processing' : 'Quiet — Ready');
 });
 ipcMain.handle('linux.notify', (_, words) => {
-  if (linux && Number.isSafeInteger(words)) new Notification({ title: 'Voxa', body: `Paste sent · ${words} words` }).show();
+  if (linux && Number.isSafeInteger(words)) new Notification({ title: 'Quiet', body: `Paste sent · ${words} words` }).show();
 });
 
 const norm = p => p.replace(/^~/, os.homedir());

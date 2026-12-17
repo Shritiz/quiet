@@ -1,24 +1,32 @@
 {
-  "name": "voxa",
-  "productName": "Voxa",
+  "name": "quiet",
+  "productName": "Quiet",
   "version": "1.1.0",
   "description": "Hold a key, speak, release. Clean text pastes at your cursor.",
   "main": "main.js",
-  "author": "Voxa",
-  "homepage": "https://github.com/bennettc1213/voxa",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64", "dist:linux": "electron-builder --linux deb --x64 --publish never" },
+  "author": "Quiet",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish never", "dist:linux": "electron-builder --linux deb --x64 --publish never" },
   "build": {
-    "appId": "app.voxa.dictation",
-    "productName": "Voxa",
+    "appId": "app.quiet.dictation",
+    "publish": null,
+    "productName": "Quiet",
     "files": ["main.js", "preload.js", "index.html", "tray.png", "package.json"],
     "directories": { "buildResources": "build", "output": "dist" },
     "win": { "target": "nsis", "icon": "build/icon.ico", "signAndEditExecutable": false },
     "linux": { "icon": "build/icon.png", "category": "Utility", "extraResources": ["linux_x11.py"] },
     "deb": {
-      "maintainer": "Local Voxa build <voxa@localhost>",
+      "maintainer": "Local Quiet build <quiet@localhost>",
       "depends": ["python3", "python3-xlib", "curl", "libgtk-3-0t64 | libgtk-3-0", "libasound2t64 | libasound2", "libnotify4", "libnss3", "libxtst6", "libayatana-appindicator3-1", "libgbm1", "libsecret-1-0", "xdg-utils"]
     },
-    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+    "nsis": {
+      "artifactName": "Quiet-Setup-${version}-${arch}.exe",
+      "shortcutName": "Quiet",
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   },
   "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" }
 }

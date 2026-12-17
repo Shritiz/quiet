@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voxa Dictation</title>
+<title>Quiet Dictation</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 </style>
 <div class="app">
 <aside class="side">
-  <div class="brand"><i></i>Voxa</div>
+  <div class="brand"><i></i>Quiet</div>
   <nav class="nav" id="nav">
     <button data-v="home" aria-current="true">Home</button>
     <button data-v="features">Features</button>
@@ -134,7 +134,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 @media(max-width:600px){.entry{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-features">
-  <div class="head"><h1>Features</h1><p class="mute small" style="margin:0">Everything Voxa can do, and how to use it. Hold your talk key to try any of these.</p></div>
+  <div class="head"><h1>Features</h1><p class="mute small" style="margin:0">Everything Quiet can do, and how to use it. Hold your talk key to try any of these.</p></div>
   <style>
   .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:6px}
   .fc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
@@ -146,15 +146,15 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
     <div class="fc"><h3><b>01</b>Hold to talk</h3><p>Hold your talk key, speak, let go. The text pastes wherever your cursor is blinking, in any app.</p><div class="try">Set your key in Settings. Click the box, press a key.</div></div>
     <div class="fc"><h3><b>02</b>Hands-free</h3><p>For long dictation: double-tap the talk key to lock recording on. Tap it once more to stop.</p><div class="try">Tap, tap, talk as long as you want, tap.</div></div>
     <div class="fc"><h3><b>03</b>Auto clean-up</h3><p>Removes ums and false starts, adds punctuation and capital letters.</p><div class="try">"um so like send it tomorrow" becomes "Send it tomorrow."</div></div>
-    <div class="fc"><h3><b>04</b>Backtrack</h3><p>Change your mind mid-sentence. Voxa keeps only the correction.</p><div class="try">"Coffee at 2, actually 3" becomes "Coffee at 3."</div></div>
-    <div class="fc"><h3><b>05</b>Smart lists</h3><p>Say numbers or "first, second" and Voxa writes a numbered list.</p><div class="try">"one eggs two milk three bread" becomes a 3-line list.</div></div>
+    <div class="fc"><h3><b>04</b>Backtrack</h3><p>Change your mind mid-sentence. Quiet keeps only the correction.</p><div class="try">"Coffee at 2, actually 3" becomes "Coffee at 3."</div></div>
+    <div class="fc"><h3><b>05</b>Smart lists</h3><p>Say numbers or "first, second" and Quiet writes a numbered list.</p><div class="try">"one eggs two milk three bread" becomes a 3-line list.</div></div>
     <div class="fc"><h3><b>06</b>Voice commands</h3><p>Say "new line" or "new paragraph" for breaks. End with "press enter" to hit Enter after pasting.</p><div class="try">"Sounds good new line thanks press enter"</div></div>
-    <div class="fc"><h3><b>07</b>Command Mode</h3><p>Select text in any app, hold your key and say "Hey Voxa" plus an instruction. Voxa rewrites the selection. With nothing selected, it writes new text.</p><div class="try">"Hey Voxa, make this more formal"</div></div>
-    <div class="fc"><h3><b>08</b>Styles</h3><p>Pick how Voxa writes: Clean, Email, Chat, AI prompt, Notes, or your own Custom style.</p><div class="try">Open the Style tab and click one.</div></div>
-    <div class="fc"><h3><b>09</b>Dictionary</h3><p>Teach Voxa names, brands and jargon so they are always spelled right.</p><div class="try">"n eight n" becomes "n8n"</div></div>
-    <div class="fc"><h3><b>10</b>Snippets</h3><p>Say a short phrase and Voxa pastes the full text, like a link or an intro.</p><div class="try">"my booking link" pastes your whole link.</div></div>
-    <div class="fc"><h3><b>11</b>Any language</h3><p>Choose a language or set Auto-detect, and Voxa follows what you speak.</p><div class="try">Settings, Language.</div></div>
-    <div class="fc"><h3><b>12</b>Pick your mic</h3><p>Choose which microphone Voxa listens to, like a headset or a desk mic.</p><div class="try">Settings, Microphone.</div></div>
+    <div class="fc"><h3><b>07</b>Command Mode</h3><p>Select text in any app, hold your key and say "Hey Quiet" plus an instruction. Quiet rewrites the selection. With nothing selected, it writes new text.</p><div class="try">"Hey Quiet, make this more formal"</div></div>
+    <div class="fc"><h3><b>08</b>Styles</h3><p>Pick how Quiet writes: Clean, Email, Chat, AI prompt, Notes, or your own Custom style.</p><div class="try">Open the Style tab and click one.</div></div>
+    <div class="fc"><h3><b>09</b>Dictionary</h3><p>Teach Quiet names, brands and jargon so they are always spelled right.</p><div class="try">"n eight n" becomes "n8n"</div></div>
+    <div class="fc"><h3><b>10</b>Snippets</h3><p>Say a short phrase and Quiet pastes the full text, like a link or an intro.</p><div class="try">"my booking link" pastes your whole link.</div></div>
+    <div class="fc"><h3><b>11</b>Any language</h3><p>Choose a language or set Auto-detect, and Quiet follows what you speak.</p><div class="try">Settings, Language.</div></div>
+    <div class="fc"><h3><b>12</b>Pick your mic</h3><p>Choose which microphone Quiet listens to, like a headset or a desk mic.</p><div class="try">Settings, Microphone.</div></div>
     <div class="fc"><h3><b>13</b>Usage bar</h3><p>See how much of your free Groq audio limit you used this hour and today, and when it frees up.</p><div class="try">On the Home screen.</div></div>
   </div>
 </section>
@@ -174,10 +174,10 @@ label.f{display:grid;gap:6px;margin:16px 0;font-weight:500}
 label.f small{font-weight:400;color:var(--mute);font-size:14px}
 </style>
 <section class="view" id="v-style">
-  <div class="head"><h1>Style</h1><p class="mute small" style="margin:0">How Voxa rewrites what you say before it pastes.</p></div>
+  <div class="head"><h1>Style</h1><p class="mute small" style="margin:0">How Quiet rewrites what you say before it pastes.</p></div>
   <div class="modes" id="modes"></div>
   <label class="f">Custom style instructions<small>Used when the Custom style is picked.</small><textarea id="customTxt" rows="4"></textarea></label>
-  <label class="f">Wake phrase name<small>Start with “Hey <span id="wakeEx">Voxa</span>, …” to give a command instead of dictating. Select text first and Voxa rewrites it in place.</small><input id="wake"></label>
+  <label class="f">Wake phrase name<small>Start with “Hey <span id="wakeEx">Quiet</span>, …” to give a command instead of dictating. Select text first and Quiet rewrites it in place.</small><input id="wake"></label>
 </section>
 
 <style>
@@ -189,7 +189,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:14px}
 @media(max-width:600px){.row,.add{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-dict">
-  <div class="head"><h1>Dictionary</h1><p class="mute small" style="margin:0">Names and terms Voxa should always spell your way.</p></div>
+  <div class="head"><h1>Dictionary</h1><p class="mute small" style="margin:0">Names and terms Quiet should always spell your way.</p></div>
   <form class="add" id="dictAdd"><input id="dFrom" placeholder="Heard as (e.g. claude code)" required><input id="dTo" placeholder="Write as (e.g. Claude Code)" required><button>Add word</button></form>
   <div class="rows" id="dictRows"></div>
 </section>
@@ -220,12 +220,12 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
       <option value="local">Local Whisper (private, runs on your PC)</option>
       <option value="builtin">Claude built-in dictation (in Claude's window only)</option>
     </select></label>
-    <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored only in your Voxa folder.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
+    <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored only in your Quiet folder.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
     <label class="f" style="grid-column:1/-1">Local command<small>Any command that prints the transcript. <code>{file}</code> is replaced by the recording (16 kHz WAV).</small><input id="localCmd"></label>
     <label class="f">Language<select id="lang"><option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt">Portuguese</option><option value="ko">Korean</option><option value="ja">Japanese</option><option value="zh">Chinese</option><option value="auto">Auto-detect</option></select></label>
     <h2>Behaviour</h2>
-    <label class="f">Talk key<small>Click the box, then press and hold the key you want (or a combo like Ctrl + Alt) and let go. Hold it to talk, release to paste at your cursor. A normal key like [ or F9 won't type while Voxa is running.</small><button type="button" id="keyCap" style="text-align:left"></button></label>
-    <label class="f">Microphone<small>Which mic Voxa listens to when you hold the key. Plugged one in? Press Refresh microphones below.</small><select id="micSel"><option value="">System default</option></select></label>
+    <label class="f">Talk key<small>Click the box, then press and hold the key you want (or a combo like Ctrl + Alt) and let go. Hold it to talk, release to paste at your cursor. A normal key like [ or F9 won't type while Quiet is running.</small><button type="button" id="keyCap" style="text-align:left"></button></label>
+    <label class="f">Microphone<small>Which mic Quiet listens to when you hold the key. Plugged one in? Press Refresh microphones below.</small><select id="micSel"><option value="">System default</option></select></label>
     <div>
       <label class="tog"><input type="checkbox" id="hands">Hands-free: double-tap the talk key to lock recording on, tap once to stop</label>
       <label class="tog"><input type="checkbox" id="autoPaste">Paste into the active app</label>
@@ -241,7 +241,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
     </div>
     <h2>Desktop access</h2>
     <div class="perm" id="perms"></div>
-    <div class="btnrow"><button id="permBtn">Grant access</button><button id="manageBtn">Manage permissions</button><button id="openDir">Open Voxa folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button></div>
+    <div class="btnrow"><button id="permBtn">Grant access</button><button id="manageBtn">Manage permissions</button><button id="openDir">Open Quiet folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button></div>
     <p class="mute small" style="grid-column:1/-1" id="dirLbl"></p>
     <h2>Diagnostics</h2><pre id="dbg" class="mute small" style="grid-column:1/-1;white-space:pre-wrap;margin:0">Nothing logged yet.</pre>
   </div>
@@ -264,17 +264,17 @@ const MODES=[
 const isWin=()=>plat==='win32', isLinux=()=>plat==='linux';
 let linuxX11=false, linuxBound=false, linuxTarget=null, linuxHold=false, capture=null;
 let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='';
-let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
+let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Quiet',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
 let phase='idle',t0=0,rec=null,liveTxt='',finals='';
 
 /* ---------- storage ---------- */
 let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{const j=JSON.stringify(st);
- if(full&&dir){try{await D.fs.writeFile(dir+'/voxa-data.json',j,'utf8');return}catch(e){console.error(e)}}
- try{localStorage.setItem('voxa',j)}catch{}},250)}
+ if(full&&dir){try{await D.fs.writeFile(dir+'/quiet-data.json',j,'utf8');return}catch(e){console.error(e)}}
+ try{localStorage.setItem('quiet',j)}catch{}},250)}
 async function load(){let j=null;
- if(full&&dir){try{j=await D.fs.readFile(dir+'/voxa-data.json','utf8')}catch{}}
- if(!j){try{j=localStorage.getItem('voxa')}catch{}}
+ if(full&&dir){try{j=await D.fs.readFile(dir+'/quiet-data.json','utf8')}catch{}}
+ if(!j){try{j=localStorage.getItem('quiet')}catch{}}
  if(j){try{const o=JSON.parse(j);st={...st,...o,cfg:{...st.cfg,...o.cfg}}}catch{}}}
 
 /* ---------- UI ---------- */
@@ -337,8 +337,8 @@ function status(){const c=st.cfg;let ok=false,lbl='';
  if(isLinux())hint.textContent=linuxBound?'Hold '+c.holdKeys.map(keyName).join(' + ')+' to dictate.':linuxX11?'Talk key unavailable. Choose another in Settings, or use the record button.':'Use the record button to dictate and copy the result. Global shortcuts require X11.';
  banner()}
 function banner(){const b=$('#banner'),c=st.cfg;let h='';
- if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Voxa lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
- else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Voxa can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
+ if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Quiet lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
+ else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Quiet can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
  else if(!engineOk&&c.engine==='groq'){h=`<div class="banner"><p><b>Add your free Groq key</b> to turn on fast cloud transcription, or switch to Local Whisper in Settings.</p><button id="bSet">Open Settings</button></div>`}
  b.innerHTML=h;
  $('#bInstall')&&($('#bInstall').onclick=async()=>{const s=await D.install.state().catch(()=>'unavailable');if(s==='installed'&&D.install.open)D.install.open();else if(s==='available')D.install.request().then(r=>{if(r==='unavailable')toast('Install works from the Claude desktop app.')});else toast('Open this page in the Claude desktop app to install it.')});
@@ -396,7 +396,7 @@ public static class KH {
   try{
    if(n>=0){
     int vk=Marshal.ReadInt32(l); int fl=Marshal.ReadInt32(l,8); int msg=(int)w;
-    long ex=Marshal.ReadIntPtr(l,16).ToInt64(); bool mine=((fl&0x10)!=0 && ex==0x564F5841L);
+    long ex=Marshal.ReadIntPtr(l,16).ToInt64(); bool mine=((fl&0x10)!=0 && ex==0x51554954L);
     if(!mine && keys.Contains(vk)){
      bool dn=(msg==0x100||msg==0x104); bool up=(msg==0x101||msg==0x105); bool swallow=false;
      if(dn){ last=Environment.TickCount; down.Add(vk); if(!IsMod(vk)){ bool others=true; foreach(int k in keys){ if(k!=vk && !down.Contains(k)) others=false; } if(others){ swallowed.Add(vk); swallow=true; } } }
@@ -429,13 +429,13 @@ public static class KH {
   }
   if(err!=null) throw err;
   Thread.Sleep(30);
-  UIntPtr mk=new UIntPtr(0x564F5841u); keybd_event(0x11,0,0,mk); keybd_event(0x56,0,0,mk); keybd_event(0x56,0,2,mk); keybd_event(0x11,0,2,mk);
+  UIntPtr mk=new UIntPtr(0x51554954u); keybd_event(0x11,0,0,mk); keybd_event(0x56,0,0,mk); keybd_event(0x56,0,2,mk); keybd_event(0x11,0,2,mk);
  }
  public static void ReadStdin(){
   Thread r=new Thread(delegate(){
    string l;
    while((l=Console.In.ReadLine())!=null){
-    if(l=="K:enter"){ try{ UIntPtr mk=new UIntPtr(0x564F5841u); keybd_event(0x0D,0,0,mk); keybd_event(0x0D,0,2,mk); Console.WriteLine("entered"); }catch(Exception){} }
+    if(l=="K:enter"){ try{ UIntPtr mk=new UIntPtr(0x51554954u); keybd_event(0x0D,0,0,mk); keybd_event(0x0D,0,2,mk); Console.WriteLine("entered"); }catch(Exception){} }
     if(l.StartsWith("P:")){
      try{ PasteFile(l.Substring(2)); Console.WriteLine("pasted"); }
      catch(Exception e){ Console.WriteLine("pasteerr "+e.Message.Replace((char)13,' ').Replace((char)10,' ')); }
@@ -779,8 +779,8 @@ function icon(size,tray){const c=document.createElement('canvas');c.width=c.heig
  g.fillStyle='#111110';[[-36,26],[-18,48],[0,64],[18,44],[36,22]].forEach(([x,h])=>{g.beginPath();g.roundRect(128+x-6,128-h/2,12,h,6);g.fill()});return c.toDataURL('image/png')}
 async function setTray(){if(isLinux()&&D?.linux){await D.linux.tray(phase,phase==='idle'?'':icon(64,true)).catch(()=>{});return}
  if(!D?.tray)return;try{if((await D.permissions.state('menu-bar'))!=='granted')return;
- await D.tray.set({icon:icon(64,true),title:phase==='rec'?'● Rec':'',toolTip:phase==='rec'?'Listening — press your hotkey to finish':'Voxa · '+(MODES.find(m=>m.id===st.cfg.mode)?.n||''),
-  menu:[...MODES.map(m=>({label:m.n,type:'radio',checked:st.cfg.mode===m.id,click:()=>{st.cfg.mode=m.id;save();renderChips();setTray()}})),{type:'separator'},{label:'Open Voxa',click:()=>D.window.show()}]})}catch(e){console.warn(e)}}
+ await D.tray.set({icon:icon(64,true),title:phase==='rec'?'● Rec':'',toolTip:phase==='rec'?'Listening — press your hotkey to finish':'Quiet · '+(MODES.find(m=>m.id===st.cfg.mode)?.n||''),
+  menu:[...MODES.map(m=>({label:m.n,type:'radio',checked:st.cfg.mode===m.id,click:()=>{st.cfg.mode=m.id;save();renderChips();setTray()}})),{type:'separator'},{label:'Open Quiet',click:()=>D.window.show()}]})}catch(e){console.warn(e)}}
 async function regHotkey(){if(!D?.globalShortcut)return;try{if(regKey)await D.globalShortcut.unregister(regKey);regKey='';
  if((await D.permissions.state('shortcuts'))==='denied')return status();
  const ok=await D.globalShortcut.register(st.cfg.hotkey,()=>toggle());regKey=ok?st.cfg.hotkey:'';if(!ok)toast('That hotkey is taken. Try another in Settings.')}catch(e){toast('Hotkey not set: '+e.message)}status()}
@@ -790,7 +790,7 @@ async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop 
 async function grant(){try{await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
 async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
  if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}
- if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,isLinux()?{recursive:true,mode:0o700}:{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
+ if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.quiet';await D.fs.mkdir(dir,isLinux()?{recursive:true,mode:0o700}:{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
  if(isLinux()){
   linuxX11=await D.linux.x11();
   $('#keyCap').disabled=$('#hands').disabled=$('#testPaste').disabled=!linuxX11;
@@ -805,7 +805,7 @@ $('#manageBtn').onclick=()=>D?.permissions?D.permissions.manage().then(boot2).ca
 $('#openDir').onclick=()=>full?D.shell.openPath(dir).catch(e=>toast(e.message)):toast('Needs desktop access.');
 $('#testPaste').onclick=()=>{if(!full)return toast('Needs desktop access.');toast('Click into another app — pasting in 3 seconds…');setTimeout(async()=>{
  const target=isLinux()?await D.linux.focus().catch(()=>null):null;
- const ok=await paste('Hello from Voxa 👋',target);
+ const ok=await paste('Hello from Quiet 👋',target);
  if(isLinux())toast(ok?'Test paste sent.':'No safe paste target. Focus another app and try again.');
 },3000)};
 
